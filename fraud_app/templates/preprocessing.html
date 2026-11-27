@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Data Preprocessing{% endblock %}
+{% block content %}{% set r = meta.report %}
+<div class="row g-3">
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>Cleaning report</h6>
+  <ul class="mb-0"><li>Rows read: <b>{{ '{:,}'.format(r.rows_in) }}</b>, kept: <b>{{ '{:,}'.format(r.rows_out) }}</b></li>
+  <li>Rows dropped for invalid label: <b>{{ r.dropped_invalid_label }}</b></li>
+  <li>Exact duplicate rows (kept, reported only): <b>{{ r.duplicate_rows }}</b></li>
+  <li>Missing values: {% for c, n in r.missing_values.items() %}<code>{{ c }}</code>={{ n }} {% endfor %}</li>
+  <li><code>type</code> is trimmed and upper-cased; numeric columns are coerced to numbers.</li></ul></div></div></div>
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>Pipeline (fitted on the training split only)</h6>
+  <ol class="mb-0"><li>Derived feature <code>balance_diff = oldbalanceOrg − newbalanceOrig</code> (row-wise, no leakage)</li>
+  <li>Numerics: median imputation → standard scaling</li><li><code>type</code>: one-hot encoding with a fixed category list; unseen types are ignored</li>
+  <li>Stratified 60/20/20 train / validation / test split</li><li>Imbalance: class weights (XGBoost <code>scale_pos_weight</code>)</li>
+  <li>Saved with joblib and reused for every prediction</li></ol></div></div></div>
+</div>
+{% if mm %}
+<div class="card mt-3"><div class="card-body"><h6>Category mapping used for training and prediction</h6>
+  <div class="d-flex flex-wrap gap-2">{% for c, i in mm.category_map.items() %}<span class="badge text-bg-secondary">{{ c }} → type_{{ c }}</span>{% endfor %}</div>
+  <h6 class="mt-3">Processed feature preview (first 8 rows)</h6>
+  <div class="table-responsive">{{ preview.to_html(classes='table table-sm', index=False, border=0)|safe }}</div></div></div>
+{% else %}<div class="alert alert-info mt-3">Train the models to see the fitted category mapping and processed features. <a href="{{ url_for('training') }}">Go to training →</a></div>{% endif %}
+{% endblock %}

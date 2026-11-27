@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="hero card mb-4"><div class="card-body p-4">
+  <h2 class="fw-bold">Online Transaction Fraud Detection</h2>
+  <p class="mb-3">Upload a labelled CSV, train four models, then score single transactions or whole files, with SHAP explanations.</p>
+  <a class="btn btn-light" href="{{ url_for('upload') }}"><i class="bi bi-cloud-upload"></i> {{ 'Upload new dataset' if meta else 'Get started' }}</a>
+  {% if meta and not mm %}<a class="btn btn-outline-light ms-2" href="{{ url_for('training') }}">Train models</a>{% endif %}
+  {% if mm %}<a class="btn btn-outline-light ms-2" href="{{ url_for('predict') }}">Predict a transaction</a>{% endif %}
+</div></div>
+{% if k %}
+<div class="row g-3 mb-3">
+  {{ m.kpi('Total transactions', '{:,}'.format(k.total), 'receipt') }}
+  {{ m.kpi('Fraudulent', '{:,}'.format(k.fraud), 'exclamation-octagon', 'danger') }}
+  {{ m.kpi('Legitimate', '{:,}'.format(k.legit), 'check-circle', 'success') }}
+  {{ m.kpi('Fraud rate', k.pct ~ '%', 'percent', 'warning') }}
+</div>
+<div class="row g-3 mb-3">
+  {{ m.chart('c_types') }}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h6>Model status</h6>
+    {% if mm %}<p>Best model: <span class="badge bg-primary">{{ mm.best }}</span> trained {{ mm.trained_at }}</p>
+      <p class="mb-1">Test F1: <b>{{ '%.3f'|format(mm.results[mm.best].test.f1) }}</b> · ROC-AUC: <b>{{ '%.3f'|format(mm.results[mm.best].test.roc_auc) }}</b></p>
+      <a href="{{ url_for('comparison') }}">View comparison →</a>
+    {% else %}<p class="text-secondary">No trained model yet.</p><a class="btn btn-primary btn-sm" href="{{ url_for('training') }}">Train models</a>{% endif %}
+    <hr><h6>Prediction history</h6>
+    <p class="mb-0">{{ hist.total }} predictions · {{ hist.fraud }} flagged · <a href="{{ url_for('alerts') }}">{{ hist.high }} high-risk alerts</a></p>
+  </div></div></div>
+</div>
+{% if recent %}<div class="card"><div class="card-body"><h6><i class="bi bi-exclamation-triangle text-danger"></i> Latest high-risk alerts</h6>{{ m.txn_table(recent) }}</div></div>{% endif %}
+{% else %}<div class="alert alert-info">No dataset yet. Upload a CSV with <code>type, amount, oldbalanceOrg, newbalanceOrig, isFraud</code> to begin.</div>{% endif %}
+{% endblock %}

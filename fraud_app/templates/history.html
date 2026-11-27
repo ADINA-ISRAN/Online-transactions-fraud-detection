@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}
+{% block title %}Transaction History{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><select name="pred" class="form-select"><option value="">All predictions</option><option value="1" {{ 'selected' if f.pred=='1' }}>Fraud</option><option value="0" {{ 'selected' if f.pred=='0' }}>Legitimate</option></select></div>
+  <div class="col-md-3"><select name="risk" class="form-select"><option value="">All risk levels</option>{% for r in ['Low','Medium','High'] %}<option {{ 'selected' if f.risk==r }}>{{ r }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select name="source" class="form-select"><option value="">All sources</option><option value="individual" {{ 'selected' if f.source=='individual' }}>Individual</option><option value="bulk" {{ 'selected' if f.source=='bulk' }}>Bulk</option></select></div>
+  <div class="col-auto"><button class="btn btn-primary">Filter</button> <a class="btn btn-outline-secondary" href="{{ url_for('history') }}">Reset</a></div>
+</form>
+{{ m.txn_table(rows) }}
+<form method="post" action="{{ url_for('history_clear') }}" onsubmit="return confirm('Clear all prediction history?')"><button class="btn btn-sm btn-outline-danger">Clear history</button></form>
+</div></div>
+{% endblock %}

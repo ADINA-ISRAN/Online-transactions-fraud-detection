@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}
+{% block title %}Data Visualization{% endblock %}
+{% block content %}<div class="row g-3">{{ m.chart('c_types') }}{{ m.chart('c_bal') }}{{ m.chart('c_bytype') }}{{ m.chart('c_box') }}{{ m.chart('c_corr', 'col-12') }}</div>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}About Project{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+<h5>Online Transaction Fraud Detection (ML + Explainable AI)</h5>
+<p>Train on one labelled CSV, compare four models, then score single or bulk transactions with SHAP explanations.</p>
+<div class="row"><div class="col-md-6"><h6>Stack</h6><ul><li>Flask, Bootstrap 5, Plotly.js</li><li>Pandas, NumPy, scikit-learn, XGBoost</li><li>SHAP, Matplotlib</li><li>SQLite (history), joblib (models/pipeline)</li></ul></div>
+<div class="col-md-6"><h6>Design choices</h6><ul><li>Preprocessing fitted on training split only (no leakage)</li><li>Class weights for imbalance</li><li>Selection on validation, reporting on test</li><li>Same pipeline and category mapping for all predictions</li><li>Per-session storage of datasets and models</li></ul></div></div>
+<p class="text-secondary mb-0">Predictions are decision support, not a substitute for human review of flagged transactions.</p></div></div>
+{% endblock %}

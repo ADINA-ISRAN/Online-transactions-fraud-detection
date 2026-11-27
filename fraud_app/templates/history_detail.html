@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}
+{% block title %}Transaction #{{ row.id }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-secondary mb-3">← Back</a>
+<div class="row g-3"><div class="col-lg-5"><div class="card"><div class="card-body"><h6>Details</h6>
+<table class="table table-sm mb-0">
+<tr><th>Time</th><td>{{ row.created }}</td></tr><tr><th>Source</th><td>{{ row.source }}</td></tr><tr><th>Model</th><td>{{ row.model_name }}</td></tr>
+<tr><th>Type</th><td>{{ row.txn_type }}</td></tr><tr><th>Amount</th><td>{{ row.amount }}</td></tr><tr><th>Old balance</th><td>{{ row.old_balance }}</td></tr><tr><th>New balance</th><td>{{ row.new_balance }}</td></tr>
+<tr><th>Prediction</th><td><b>{{ 'FRAUD' if row.predicted_fraud else 'LEGITIMATE' }}</b></td></tr>
+<tr><th>Probability</th><td>{{ '%.2f'|format(row.fraud_probability*100) }}%</td></tr><tr><th>Risk</th><td>{{ m.risk_badge(row.risk) }}</td></tr></table></div></div></div>
+<div class="col-lg-7"><div class="card"><div class="card-body">
+{% if charts.c_shap %}<div id="c_shap"></div>{% if regenerated %}<small class="text-secondary">Explanation generated now with the current model.</small>{% endif %}
+{% else %}<p class="text-secondary mb-0">No explanation available.</p>{% endif %}</div></div></div></div>
+{% endblock %}

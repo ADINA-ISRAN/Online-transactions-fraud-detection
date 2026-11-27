@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}
+{% block title %}Bulk Fraud Prediction{% endblock %}
+{% block content %}
+<div class="card mb-3"><div class="card-body">
+  <form method="post" enctype="multipart/form-data" data-loading="Scoring transactions…">
+    <label class="form-label fw-semibold">Transactions CSV (no isFraud column needed)</label>
+    <div class="input-group"><input type="file" name="file" accept=".csv" class="form-control" required><button class="btn btn-primary"><i class="bi bi-lightning"></i> Predict all</button></div>
+    <div class="form-text">Required columns: <code>type, amount, oldbalanceOrg, newbalanceOrig</code>. Max {{ '{:,}'.format(100000) }} rows. <a href="{{ url_for('download_template') }}">Download template</a></div>
+  </form></div></div>
+{% if summary %}
+<div class="row g-3 mb-3">
+  {{ m.kpi('Rows scored', '{:,}'.format(summary.rows), 'table') }}{{ m.kpi('Predicted fraud', '{:,}'.format(summary.fraud), 'exclamation-octagon', 'danger') }}
+  {{ m.kpi('Predicted legitimate', '{:,}'.format(summary.legit), 'check-circle', 'success') }}
+  <div class="col-md-4 col-xl-3 d-flex"><a class="btn btn-success w-100 align-self-center" href="{{ url_for('download_bulk') }}"><i class="bi bi-download"></i> Download CSV</a></div>
+</div>
+<div class="row g-3 mb-3">{{ m.chart('c_risk', 'col-lg-5') }}
+<div class="col-lg-7"><div class="card h-100"><div class="card-body"><h6>Preview (first 100 rows)</h6>
+<div class="table-responsive" style="max-height:300px">{{ preview.to_html(classes='table table-sm table-striped', index=False, border=0)|safe }}</div></div></div></div></div>
+<small class="text-secondary">The {{ '{:,}'.format(5000) }} highest-risk rows are also saved to Transaction History.</small>
+{% endif %}
+{% endblock %}

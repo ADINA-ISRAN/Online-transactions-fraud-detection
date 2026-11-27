@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}
+{% block title %}Individual Fraud Prediction{% endblock %}
+{% block content %}
+<div class="row g-3">
+<div class="col-lg-5"><div class="card h-100"><div class="card-body">
+  <h6>Enter transaction details</h6>
+  <form method="post" data-loading="Scoring transaction…">
+    <div class="mb-3"><label class="form-label">Transaction type</label>
+      <select name="type" class="form-select" required>{% for c in mm.categories %}<option {{ 'selected' if form.get('type') == c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="mb-3"><label class="form-label">Transaction amount</label><input name="amount" type="number" step="any" min="0" class="form-control" value="{{ form.get('amount','') }}" required></div>
+    <div class="mb-3"><label class="form-label">Old balance (origin)</label><input name="oldbalanceOrg" type="number" step="any" min="0" class="form-control" value="{{ form.get('oldbalanceOrg','') }}" required></div>
+    <div class="mb-3"><label class="form-label">New balance (origin)</label><input name="newbalanceOrig" type="number" step="any" min="0" class="form-control" value="{{ form.get('newbalanceOrig','') }}" required></div>
+    <button class="btn btn-primary w-100"><i class="bi bi-search"></i> Predict</button>
+    <div class="form-text mt-2">Model in use: {{ mm.best }}. No fraud label is needed.</div>
+  </form></div></div></div>
+<div class="col-lg-7">
+{% if result %}
+<div class="card mb-3 border-{{ 'danger' if result.pred else 'success' }}"><div class="card-body">
+  <div class="d-flex align-items-center gap-3">
+    <div class="fs-1 text-{{ 'danger' if result.pred else 'success' }}"><i class="bi bi-{{ 'x-octagon' if result.pred else 'check-circle' }}"></i></div>
+    <div><div class="fs-3 fw-bold">{{ 'FRAUD' if result.pred else 'LEGITIMATE' }}</div>
+    <div>Fraud probability: <b>{{ '%.2f'|format(result.prob*100) }}%</b> · Risk: {{ m.risk_badge(result.risk) }}</div></div></div>
+  <div class="progress mt-3" style="height:10px"><div class="progress-bar bg-{{ 'danger' if result.risk=='High' else 'warning' if result.risk=='Medium' else 'success' }}" style="width:{{ result.prob*100 }}%"></div></div>
+  {% if result.text %}<p class="mt-3 mb-0">{{ result.text }}</p>{% endif %}
+  {% if result.obs %}<ul class="mt-2 mb-0 small text-secondary">{% for o in result.obs %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}
+</div></div>
+{% if charts.c_shap %}<div class="card"><div class="card-body"><div id="c_shap"></div><small class="text-secondary">Units: {{ mm.shap_units }}.</small></div></div>{% endif %}
+{% else %}<div class="card h-100"><div class="card-body text-secondary d-flex align-items-center justify-content-center">Results appear here.</div></div>{% endif %}
+</div></div>
+{% endblock %}

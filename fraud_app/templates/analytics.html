@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}
+{% block title %}Fraud Analytics{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  {{ m.kpi('Total transactions', '{:,}'.format(k.total), 'receipt') }}{{ m.kpi('Fraudulent', '{:,}'.format(k.fraud), 'exclamation-octagon', 'danger') }}
+  {{ m.kpi('Legitimate', '{:,}'.format(k.legit), 'check-circle', 'success') }}{{ m.kpi('Fraud %', k.pct ~ '%', 'percent', 'warning') }}
+  {{ m.kpi('Total amount', '{:,.0f}'.format(k.amount), 'cash-stack') }}{{ m.kpi('Fraud amount', '{:,.0f}'.format(k.fraud_amount), 'cash', 'danger') }}
+</div>
+<div class="row g-3">{{ m.chart('c_types') }}{{ m.chart('c_bytype') }}
+{% if charts.c_daily %}{{ m.chart('c_daily') }}{{ m.chart('c_monthly') }}{% else %}<div class="col-12"><div class="alert alert-secondary mb-0">Daily/monthly trends need a <code>step</code> (hours) or <code>date</code> column in the dataset.</div></div>{% endif %}
+{% if mm %}{{ m.chart('c_models', 'col-12') }}{% endif %}</div>
+{% endblock %}

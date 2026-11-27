@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}
+{% block title %}Model Comparison{% endblock %}
+{% block content %}
+<div class="alert alert-success"><i class="bi bi-trophy"></i> Best model: <b>{{ mm.best }}</b> — {{ mm.selection_rule }}.</div>
+<div class="card mb-3"><div class="card-body"><h6>Test-set metrics</h6>{{ m.metric_table(mm.results, 'test') }}
+  <h6 class="mt-3">Validation-set metrics (used for selection)</h6>{{ m.metric_table(mm.results, 'val') }}
+  <small class="text-secondary">Accuracy alone is misleading on imbalanced data: prioritise recall, precision, F1 and ROC-AUC.</small></div></div>
+<div class="row g-3 mb-3">{{ m.chart('c_metrics') }}{{ m.chart('c_roc') }}</div>
+<div class="row g-3 mb-3">{% for n in mm.results %}<div class="col-md-6 col-xl-3"><div class="card"><div class="card-body p-2"><div id="c_cm{{ loop.index0 }}"></div></div></div></div>{% endfor %}</div>
+<div class="accordion">{% for n, r in mm.results.items() %}<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#cr{{ loop.index }}">Classification report: {{ n }}</button></h2>
+<div id="cr{{ loop.index }}" class="accordion-collapse collapse"><div class="accordion-body"><table class="table table-sm"><thead><tr><th></th><th>precision</th><th>recall</th><th>f1</th><th>support</th></tr></thead><tbody>
+{% for k in ['Legitimate','Fraud'] %}{% set x = r.test.report[k] %}<tr><td>{{ k }}</td><td>{{ '%.3f'|format(x.precision) }}</td><td>{{ '%.3f'|format(x.recall) }}</td><td>{{ '%.3f'|format(x['f1-score']) }}</td><td>{{ x.support|int }}</td></tr>{% endfor %}
+</tbody></table></div></div></div>{% endfor %}</div>
+{% endblock %}

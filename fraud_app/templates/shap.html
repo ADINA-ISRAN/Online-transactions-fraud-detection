@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}SHAP Explainable AI{% endblock %}
+{% block content %}
+<div class="alert alert-info">SHAP shows how much each feature pushed a prediction toward <b>fraud</b>. Explainer for <b>{{ mm.best }}</b>; values are in <b>{{ mm.shap_units }}</b>. Plots use a test sample that over-represents fraud so patterns are visible.</div>
+{% if has_plots %}
+<div class="row g-3 mb-3">
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>SHAP summary plot</h6><img class="img-fluid" src="{{ url_for('shap_img', name='summary') }}"><small class="text-secondary">Each dot is a transaction; colour is the feature value; position is its effect on fraud risk.</small></div></div></div>
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>SHAP feature importance</h6><img class="img-fluid" src="{{ url_for('shap_img', name='importance') }}"></div></div></div></div>
+{% if imp %}<div class="card mb-3"><div class="card-body"><h6>Mean |SHAP| by feature</h6><table class="table table-sm w-auto"><thead><tr><th>Feature</th><th>Mean |SHAP|</th></tr></thead><tbody>{% for r in imp %}<tr><td>{{ r.feature }}</td><td>{{ '%.4f'|format(r.mean_abs) }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% else %}<div class="alert alert-warning">SHAP plots are not available. Retrain the models to regenerate them.</div>{% endif %}
+<div class="card"><div class="card-body">Per-transaction explanations appear on <a href="{{ url_for('predict') }}">Individual Prediction</a> and on each row's details page in <a href="{{ url_for('history') }}">Transaction History</a>.</div></div>
+{% endblock %}

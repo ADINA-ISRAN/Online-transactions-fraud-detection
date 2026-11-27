@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}
+{% block title %}Fraud Alerts{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">{{ m.kpi('High-risk alerts', hist.high, 'exclamation-triangle', 'danger') }}{{ m.kpi('Flagged as fraud', hist.fraud, 'flag', 'warning') }}{{ m.kpi('Predictions made', hist.total, 'clock-history') }}</div>
+<div class="card"><div class="card-body"><h6 class="text-danger"><i class="bi bi-exclamation-triangle"></i> High-risk transactions (probability ≥ 70%)</h6>{{ m.txn_table(rows) }}</div></div>
+{% endblock %}

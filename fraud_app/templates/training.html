@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Model Training{% endblock %}
+{% block content %}
+<div class="card mb-3"><div class="card-body">
+  <h6>Train and compare four models</h6>
+  <p>Logistic Regression, Decision Tree, Random Forest and XGBoost are trained on <b>{{ '{:,}'.format(meta.stats.rows) }}</b> rows
+  ({{ '{:,}'.format(meta.stats.fraud) }} fraud). Imbalance is handled with class weights; the preprocessing pipeline is fitted on the training split only.
+  The best model is chosen on a validation split and reported on an untouched test split. Datasets above 200,000 rows are stratified-sampled for training.</p>
+  <form method="post" data-loading="Training 4 models and computing SHAP… this can take a minute"><button class="btn btn-primary"><i class="bi bi-play-fill"></i> {{ 'Retrain models' if mm else 'Start training' }}</button></form>
+</div></div>
+{% if mm %}<div class="card"><div class="card-body"><h6>Last run</h6>
+  <ul class="mb-0"><li>Trained: {{ mm.trained_at }}</li><li>Rows used: {{ '{:,}'.format(mm.rows_used) }}{% if mm.sampled %} (sampled){% endif %}</li>
+  <li>Split: fit {{ mm.split.fit }} / validation {{ mm.split.val }} / test {{ mm.split.test }}</li><li>Fraud rate: {{ mm.fraud_rate }}% · positive class weight ≈ {{ mm.pos_weight }}</li>
+  <li>Selection rule: {{ mm.selection_rule }}</li><li>Best model: <b>{{ mm.best }}</b> · <a href="{{ url_for('comparison') }}">see comparison</a></li></ul></div></div>{% endif %}
+{% endblock %}
